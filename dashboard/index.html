@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRE-TOKEN PULSE — Launch Window Radar</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="radar-shell" id="radar-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="radar-emblem" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="40" height="40">
+            <circle cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"/>
+            <circle cx="22" cy="22" r="12.5" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+            <circle cx="22" cy="22" r="6" fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="1"/>
+            <line x1="22" y1="2" x2="22" y2="42" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+            <line x1="2" y1="22" x2="42" y2="22" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+            <path d="M22 22 L37 11 A19 19 0 0 1 41 22 Z" fill="currentColor" fill-opacity="0.22"/>
+            <line x1="22" y1="22" x2="37" y2="11" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="31" cy="16" r="2.2" fill="#f5a623"/>
+            <circle cx="22" cy="22" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-row">
+            <h1>PRE-TOKEN PULSE</h1>
+            <span class="subtitle-pill">LAUNCH WINDOW RADAR</span>
+            <span class="date-pill" id="meta-asof">AS OF —</span>
+          </div>
+          <p class="disclaimer">
+            Listed protocols record no token in DefiLlama; recording no token does not imply a launch. Analytical model only — not financial advice.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-strip" aria-label="Snapshot telemetry">
+        <div class="kpi-chip">
+          <span class="kpi-label">TRACKED</span>
+          <span class="kpi-val" id="kpi-tracked">—</span>
+        </div>
+        <div class="kpi-chip kpi-amber">
+          <span class="kpi-label">WATCHLIST</span>
+          <span class="kpi-val" id="kpi-watchlist">—</span>
+        </div>
+        <div class="kpi-chip kpi-teal">
+          <span class="kpi-label">EARLY RADAR</span>
+          <span class="kpi-val" id="kpi-early">—</span>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-label">ON BOARD</span>
+          <span class="kpi-val" id="kpi-board">—</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="method-strip" aria-label="Valuation methodology">
+      <div class="method-main">
+        <div class="method-line">
+          <span class="method-tag">VALUE MODEL</span>
+          <span class="method-formula" id="method-formula">
+            Implied Value = TVL &times; Category Peer Multiple &times; Growth &times; Age &times; Breadth
+          </span>
+        </div>
+        <p class="method-note" id="method-note">
+          Category peer multiple = median(MCap/TVL) across &ge;3 token-bearing peers (else global median), clipped [0.05&times;, 1.25&times;]. Already-trading protocols are excluded from the board and used strictly as peers.
+        </p>
+      </div>
+      <div class="peer-ribbon" id="peer-ribbon" aria-label="Category peer multiples"></div>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter and sort controls">
+      <div class="control-group search-group">
+        <label class="sr-only" for="search-input">Search protocols</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search protocol, slug, category, chain..."
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label" for="category-select">Category</label>
+        <select id="category-select"></select>
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label" for="chain-select">Chain</label>
+        <select id="chain-select"></select>
+      </div>
+
+      <div class="tier-toggle" role="group" aria-label="Tier filter" id="tier-toggle">
+        <button type="button" class="tier-btn is-active" data-tier="all">All</button>
+        <button type="button" class="tier-btn" data-tier="Watchlist">Watchlist</button>
+        <button type="button" class="tier-btn" data-tier="Early radar">Early</button>
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label" for="sort-select">Sort</label>
+        <select id="sort-select">
+          <option value="implied_value_usd">Implied value</option>
+          <option value="tvl_usd">TVL</option>
+          <option value="change_7d">7d growth</option>
+          <option value="signal_score">Signal</option>
+        </select>
+      </div>
+
+      <div class="result-meta">
+        <span class="result-count" id="result-count">—</span>
+        <button type="button" class="reset-btn" id="reset-btn" hidden>Reset</button>
+      </div>
+    </section>
+
+    <div class="active-filter-bar" id="active-filter-bar" hidden></div>
+
+    <main class="workspace">
+      <section class="board-pane" aria-label="Ranked pre-token protocols">
+        <div class="podium-grid" id="podium-grid" aria-label="Top 3 radar targets"></div>
+
+        <div class="table-wrap">
+          <table class="radar-table">
+            <thead>
+              <tr>
+                <th class="col-rank">Rank</th>
+                <th class="col-proto">Protocol &middot; Category &middot; Chains</th>
+                <th class="col-tier">Tier</th>
+                <th class="col-num">TVL</th>
+                <th class="col-num">7d &Delta;</th>
+                <th class="col-num">Implied Value</th>
+                <th class="col-sig">Signal</th>
+              </tr>
+            </thead>
+            <tbody id="board-tbody"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state" hidden>
+            No protocols match the active filter set. Adjust search, category, chain, or tier filters.
+          </div>
+        </div>
+
+        <section class="cat-summary-panel" id="cat-summary-panel" aria-label="Top categories by combined implied value" hidden></section>
+      </section>
+    </main>
+  </div>
+
+  <aside class="detail-drawer" id="detail-drawer" aria-label="Protocol detail inspector" aria-hidden="true">
+    <div class="drawer-inner" id="drawer-content"></div>
+  </aside>
+
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
